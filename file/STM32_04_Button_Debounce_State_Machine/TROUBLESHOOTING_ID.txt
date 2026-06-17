@@ -1,0 +1,113 @@
+================================================================================
+TROUBLESHOOTING GUIDE - STM32 Upload Masalah
+================================================================================
+
+MASALAH:
+- PlatformIO gagal saat mengarsipkan file .o pada tahap "ar.exe"
+- File sudah dikompilasi tapi archiver tidak bisa membacanya
+- Ini menunjukkan masalah Windows/Antivirus/Permissions, bukan kode source
+
+================================================================================
+SOLUSI ALTERNATIF (Pilih salah satu):
+================================================================================
+
+OPSI 1: GUNAKAN VS CODE PLATFORMIO EXTENSION (DIREKOMENDASIKAN)
+────────────────────────────────────────────────────────────
+1. Di VS Code, klik icon PlatformIO di sidebar (icon house)
+2. Expand "STM32" dalam project tree
+3. Klik tombol "Upload" (atau run "Upload" dari menu)
+4. Antarmuka VS Code sering mengatasi masalah yang CLI-based fail
+
+OPSI 2: GUNAKAN ARDUINO IDE
+────────────────────────────
+1. Download Arduino IDE dari https://www.arduino.cc/en/software
+2. Install Board:
+   - Buka File > Preferences
+   - Di "Additional Boards Manager URLs", tambah:
+     https://github.com/stm32duino/BoardManagerFiles/raw/main/package_stmicroelectronics_index.json
+   - Klik Tools > Board > Boards Manager
+   - Cari "STM32" dan install "STM32 Boards"
+
+3. Setup:
+   - Tools > Board > STM32F1xx > Blue Pill F103C8
+   - Tools > Port > (pilih port STLink/USB Anda)
+   - File > Open > Buka folder `src` dan copy isi main.cpp ke IDE
+   
+4. Upload:
+   - Cukup klik Upload button atau Ctrl+U
+
+OPSI 3: GUNAKAN STM32CUBEPROGRAMMER (STANDALONE)
+──────────────────────────────────────────────────
+1. Download STM32CubeProgrammer dari:
+   https://www.st.com/en/development-tools/stm32cubeprog.html
+
+2. Tunggu sampai file .bin terbuat di: .pio\build\bluepill_f103c8\firmware.bin
+   (Ini bisa terjadi meski build report "FAILED" - cek folder)
+   
+3.Buka STM32CubeProgrammer:
+   - Pilih ST-LINK dari dropdown
+   - Klik "Connect"
+   - Drag-drop firmware.bin ke program
+   - Klik "Download"
+
+OPSI 4: GUNAKAN ST-LINK UTILITY
+─────────────────────────────────
+Installed ST-Link Utility:
+1. Buka ST-Link Utility
+2. Target > Connect
+3. File > Open File > Browse ke:
+   .pio\build\bluepill_f103c8\firmware.elf
+   atau firmware.bin
+4. Target > Program & Verify
+
+================================================================================
+MEMBERSIHKAN CACHE YANG MUNGKIN KORUP:
+================================================================================
+
+Buka PowerShell Admin dan jalankan:
+
+cd "c:\Users\Razif Shah\Documents\matkul\matkul praktikum\SEMESTER 4\SISTEM EMBEDED\modul\Praktikum-Sistem-Embedded\Modul-01-GPIO-Digital-IO\praktikum\STM32\STM32_04_Button_Debounce_State_Machine"
+
+# Hapus PlatformIO cache global
+Remove-Item -Path "$env:USERPROFILE\.platformio" -Recurse -Force -ErrorAction SilentlyContinue
+
+# Buat virtual environment baru
+python -m venv .venv_new
+.\.venv_new\Scripts\pip install platformio
+
+# Rename
+Remove-Item -Path .\.venv -Recurse -Force
+Rename-Item -Path .\.venv_new -NewName .venv
+
+================================================================================
+PEMERIKSAAN SISTEM:
+================================================================================
+
+1. Pastikan antivirus BUKAN menglock file:
+   - Buka Windows Defender > Virus & threat protection
+   - Klik "Manage settings"
+   - Scroll ke bawah dan exclude folder project ini dari scanning:
+     Settings > Add exclusions > Pilih folder project
+
+2. Cek permissions:
+   - Klik kanan folder project > Properties > Security > Edit
+   - Pastikan user Anda memiliki "Full Control"
+
+3. Test compile tanpa upload:
+   - Buka Command Prompt biasa (bukan PowerShell)
+   - cd ke project folder
+   - Ketik: .\.venv\Scripts\python -m platformio run
+   - (Ini hanya compile, tidak upload)
+
+================================================================================
+JIKA SEMUA GAGAL:
+================================================================================
+
+Hubungi tim support atau coba install di Linux/Mac VM (di mana PlatformIO 
+lebih stabil). Masalah ini adalah Windows-specific toolchain issue yang jarang
+terjadi.
+
+Instruktur Anda mungkin memiliki versi yang sudah dikompilasi (.hex atau .bin)
+yang bisa Anda gunakan langsung dengan STM32CubeProgrammer.
+
+================================================================================
